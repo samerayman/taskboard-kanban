@@ -1,0 +1,48 @@
+// TaskBoard data model.
+// A User owns many Boards. A Board has ordered Columns. A Column has ordered Cards.
+// `position` is a float so we can insert between two cards without renumbering everything.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  boards    Board[]
+  createdAt DateTime @default(now())
+}
+
+model Board {
+  id        String    @id @default(cuid())
+  title     String
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId   String
+  columns   Column[]
+  createdAt DateTime  @default(now())
+}
+
+model Column {
+  id       String @id @default(cuid())
+  title    String
+  position Float
+  board    Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  boardId  String
+  cards    Card[]
+}
+
+model Card {
+  id          String  @id @default(cuid())
+  title       String
+  description String  @default("")
+  position    Float
+  column      Column  @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  columnId    String
+}

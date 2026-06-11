@@ -1,0 +1,16 @@
+services:
+  server:
+    build: ./server
+    environment:
+      DATABASE_URL: "file:./prod.db"
+      JWT_SECRET: "compose-demo-secret"
+      PORT: "4000"
+    expose:
+      - "4000"
+
+  client:
+    build: ./client
+    ports:
+      - "8090:80"
+    depends_on:
+      - server
